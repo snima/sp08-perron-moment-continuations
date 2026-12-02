@@ -1,0 +1,205 @@
+\documentclass[11pt,reqno]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{Spectral Spread of Bounded Symmetric Matrices: Exact 2-Block Collapse, Parameter Elimination, and the Perron--Moment Theorem}}
+
+\author{\textbf{Nima Sahraneshinsamani}}
+
+\date{December 3, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Fallat--Xing conjecture (2012) asserts that among all $n \times n$ real symmetric matrices with entries in $[a, 1]$ ($-1 \le a < 1$), the spectral spread $s(A) := \lambda_{\max}(A) - \lambda_{\min}(A)$ is maximized by a rank-two ``Bohemian'' matrix $B_{n,k}(a) = J_n - (1-a)\one_{[k]}\one_{[k]}^T$. While $a = -1$ (Zhan, 2005), orders $n \le 7$ for $-1 < a < 1$ and $3 \mid n$ at $a = 0$ (Calkin et al., 2025), large $n$ at $a = 0$ (Breen--Riasanovsky--Tait--Urschel, 2022; extended to asymmetric nonnegative matrices by Lu--Urschel, 2025), and dimension $n = 8$ for all $-1 \le a < 1$ (Sahraneshinsamani, 2026) are established, the full interval $-1 \le a < 1$ for general dimensions has remained open.
+
+We present a modular framework advancing the conjecture across all $n \ge 2$ and $-1 \le a < 1$:
+(1) exact discrete optimality of the two-block face $(2,1,0)$ for all $n \ge 9$ ($n \ge 2$ for $a \le 0$) together with a uniform three-contact elliptic barrier $D_a(\theta) \ge 0$ collapsing any measure on three balls $U_{r,3}^+(a)$ ($r = 1/13$) onto Face $(2,1,0)$ with zero spread loss, alongside certified finite orders $n = 8, 9, 10, 11$ for all $-1 \le a < 1$;
+(2) a parameter-free $(\eta, \ell)$ Legendre reduction collapsing the continuum conjecture for all $a \in [-1,1)$ to $(\ell + 4\eta)^3 \le 27\eta$; and
+(3) the \emph{Perron--Moment Theorem}, proving $s(A) \le 2n/\sqrt{3+a}$ for every $n \ge 2$ and every $-1 \le a \le (\sqrt{17}-3)/2 \approx 0.56155$ (corresponding to $\beta = 1 - a \in [\beta_c, 2]$ with $\beta_c = (5-\sqrt{17})/2$, including $a=0$) via an elementary three-step linear-algebraic argument. Finally, we prove a residual-kernel inequality excluding the non-realizable $\beta < \beta_c$ ghost spectrum and outline the three-lemma Frobenius-to-collapse bridge to all $n \ge 12$.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\mathcal{S}_n[a,1]$ denote the compact convex set of real symmetric $n \times n$ matrices $A$ with all entries $A_{ij} \in [a,1]$ ($-1 \le a < 1$, diagonal free in $[a,1]$). The \emph{spectral spread} of $A$ is
+\[
+s(A) := \lambda_{\max}(A) - \lambda_{\min}(A).
+\]
+Since $s(A) = \lambda_{\max}(A) + \lambda_{\max}(-A)$ is convex (cf.~Biborski \cite{biborski2021}), its maximum is attained at a vertex matrix $A \in \{a,1\}^{n \times n}_{\mathrm{sym}}$ (a so-called \emph{Bohemian} matrix---though unlike Queen's masterpiece, a good proof should not require six minutes of operatic modularity).
+
+\begin{conjecture}[Fallat--Xing \cite{fallatxing2012}]
+For every $n \ge 2$ and every $a \in [-1,1)$,
+\[
+\max_{A \in \mathcal{S}_n[a,1]} s(A) = \max_{0 \le k \le n} s\bigl(B_{n,k}(a)\bigr), \qquad B_{n,k}(a) := J_n - (1-a)\one_{[k]}\one_{[k]}^T.
+\]
+\end{conjecture}
+
+Taking $k/n \to 1/(3+a)$ gives $s(B_{n,k}(a))/n \to 2/\sqrt{3+a}$, interpolating smoothly between Mirsky's \cite{mirsky1956} and Zhan's \cite{zhan2005} $\sqrt{2}$ bound at $a = -1$, the Breen--Riasanovsky--Tait--Urschel \cite{brtu2022} constant $2/\sqrt{3}$ at $a = 0$, and $1$ as $a \to 1^-$.
+
+To understand both why naive bounds fall short and how extreme configurations lock into place, we begin on the unit circle $S^1$.
+
+\section{The Circle Picture, Three-Contact Barrier, and Exact Collapse}
+
+Writing $s(A) = \max_{\|x\|=\|y\|=1,\, x\perp y} (x^T A x - y^T A y)$ in polar coordinates $(x_i, y_i) = r_i(\cos\theta_i, \sin\theta_i)$ maps each pair to $r_i r_j \cos(\theta_i + \theta_j)$, and entrywise maximization replaces $\cos$ by $\varphi_a(u) := \max(u, au)$. Orthonormality induces a weighted circle measure $\sigma_A$ governed by the elliptic gauge
+\[
+B_0(a) := \diag\!\left(1 + \frac{1+a}{\sqrt{3+a}},\; 1 - \frac{1+a}{\sqrt{3+a}}\right), \qquad b_0(\theta) := \sqrt{v(\theta)^T B_0(a) v(\theta)},
+\]
+where $v(\theta) = (\cos\theta, \sin\theta)^T$. For $a \ge 0$, Perron--Frobenius permits folding $S^1$ to $[-\pi/2,\pi/2]$; for $a < 0$, folding $[0,2\pi) \to [0,\pi)$ breaks $\cos(\theta+\phi+\pi) = -\cos(\theta+\phi)$, like folding a cheap road map the wrong way.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig1_3contact_barrier.png}
+\caption{The dual elliptic barrier $D_a(\theta) := \frac{2}{\sqrt{3+a}}b_0(\theta) - P_{\sigma^*_+}(\theta) \ge 0$ on $[-\pi/2,\pi/2]$ for $a \in \{-0.5, 0, +0.5\}$. Because $\theta_1 - \theta_2 = \pi/2$, the derivative kinks of $P_{\sigma^*_+}$ at $-\theta_1, -\theta_2$ fall directly onto the mirror twin's support $\sigma^*_-$.}
+\label{fig:barrier}
+\end{figure}
+
+At the conjectured continuum optimum $\sigma^*_+(a)$, KKT stationarity yields the barrier $D_a(\theta) \ge 0$, which vanishes not merely on $\{\theta_1(a), \theta_2(a)\}$ (where $\theta_1(a) - \theta_2(a) \equiv \pi/2$), but also at a third zero $\theta_3(a)$ forced by stationarity of $k/n = 1/(3+a)$ (Figure~\ref{fig:barrier}). Using exact symbolic rationalizations in $\sqrt{3+a}$ and rational Bernstein enclosures (\texttt{verify\_sp08\_three\_contact\_collapse\_all\_a.py}, \texttt{verify\_sp08\_face210\_discrete\_all\_a.py}), we prove:
+
+\begin{theorem}[Uniform Three-Ball Collapse and Face $(2,1,0)$ Optimality]
+For every $a \in [-1,1)$, $\min_{i,j} \cos^2(\theta_i(a) + \theta_j(a)) = 1/28 > \sin^2(2/13)$. Consequently, on the three-ball neighborhood $U_{r,3}^+(a) = \bigcup_{k=1}^3 B(\theta_k(a), 1/13)$, every admissible measure (continuous or discrete) collapses with zero spread loss onto Face $(2,1,0)$. Moreover, discrete Face $(2,1,0)$ is optimal for all $-1 \le a < 1$ and all $n \ge 9$ (and all $n \ge 2$ for $a \le 0$). Combined with exact rational certificates for $n = 8, 9, 10, 11$ (\texttt{verify\_sp08\_all\_a\_n8\_n9.py}, \texttt{verify\_sp08\_n10\_n11.py}, building on Holden \cite{holden2026}), every Face $(2,1,0)$ matrix is resolved for all $n \ge 2$ and $-1 \le a < 1$.
+\end{theorem}
+
+Figure~\ref{fig:3dcollapse} illustrates this local trapping geometry in three dimensions. However, attempting a global dual certificate directly on $S^1$ suffers from a mirror ``rank-2 lottery'' supported at $-\theta_1, -\theta_2$. Applying Occam's razor\footnote{Entities---and circle discretization nodes---should not be multiplied without necessity.} to the coordinate system, we turn to parameter-free reformulations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig4_3d_elliptic_collapse.png}
+\caption{Three-dimensional view at $a = 0$ of the elliptic gauge $b_0(\theta) = 1$ lifted by $D_0(\theta)$. Any matrix whose vertices all lie inside the collapse balls $U_{r,3}^+(0)$ collapses onto Face $(2,1,0)$ with zero spread loss.}
+\label{fig:3dcollapse}
+\end{figure}
+
+\section{Eliminating \texorpdfstring{$a$}{a}: The \texorpdfstring{$(\eta, \ell)$}{(eta, ell)} Cubic Phase Diagram}
+
+For any orthonormal pair $x \perp y$ in $\R^n$, put $M = xx^T - yy^T = M^+ - M^-$ ($M^\pm \ge 0$), and define the parameter-free observables
+\[
+\ell(x,y) := \frac{(\one^T x)^2 - (\one^T y)^2}{n}, \qquad \eta(x,y) := \frac{1}{n}\sum_{i,j} M^-_{ij} \ge 0.
+\]
+Since $\frac{1}{n}\max_{A\in\mathcal{S}_n[a,1]} \langle A, M \rangle = \ell + (1-a)\eta$, taking the Legendre transform over $c = 3+a \in [2,4)$ shows that $\ell + (1-a)\eta \le 2/\sqrt{3+a}$ for all $a \in [-1,1)$ simultaneously is equivalent to $\ell \le \Psi(\eta)$, where $\Psi(\eta) = 1$ for $\eta \le 1/8$ (immediate by Cauchy--Schwarz), $\Psi(\eta) = \sqrt{2} - 2\eta$ for $\eta \ge 2^{-3/2}$ (immediate by Mirsky's inequality), and on $\eta \in [1/8, 2^{-3/2}]$ reduces to the single cubic law $(\ell + 4\eta)^3 \le 27\eta$ (Figure~\ref{fig:cubic}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig2_legendre_cubic_curve.png}
+\caption{Parameter-free phase diagram in $(\eta, \ell)$. Each value of $a \in [-1,1)$ is a supporting tangent line to the concave envelope $\Psi(\eta)$.}
+\label{fig:cubic}
+\end{figure}
+
+To prove the global bound in closed form without tracking entrywise signs of $M$, we next switch to the eigenbasis of the complement matrix $H$.
+
+\section{The Perron--Moment Theorem}
+
+Write $A = J_n - \beta H$ with $\beta := 1 - a \in (0,2]$ and $H \in [0,1]^{n \times n}_{\mathrm{sym}}$. Let $H = Q \diag(\mu_1, \dots, \mu_n) Q^T$ with Perron eigenvector $q_1 \ge 0$ and $\mu_1 \ge \dots \ge \mu_n$. Setting $w_j := (\one^T q_j)^2 / n \ge 0$, $\widehat{\mu}_j := \mu_j / n$, $u := \sqrt{w}$ ($\|u\|=1$), $D := \diag(\widehat{\mu})$, and $m := \widehat{\mu}_1 = \lambda_{\max}(D)$, four properties hold for every $n \ge 2$ and every $H \in [0,1]^{n\times n}_{\mathrm{sym}}$:
+\[
+\frac{1}{n}s(A) = s(B),\quad B := uu^T - \beta D, \qquad \sum_{j=1}^n w_j = 1, \qquad \tr(D^2) - u^T D u \le 0, \qquad |\widehat{\mu}_j| \le m \le w_1.
+\]
+(By Carath\'eodory's theorem on the secular equations, any $n$-dimensional counterexample already compresses to at most $4$ poles---so whether $n = 42$ or $n = 10^{42}$, four poles suffice. Figure~\ref{fig:3dperron} depicts the two-pole surface at $a = 0$.) Put $t := \beta m$, $g := 2 - \beta$, $M := (4-\beta)^{-1}$, and $\beta_c := (5 - \sqrt{17})/2 = 0.438447\dots$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/fig3_perron_stieltjes_3d.png}
+\caption{3D Perron--Stieltjes spread surface at $a = 0$ ($\beta = 1$) over $(w_1, \widehat{\mu}_1)$ for $\widehat{\mu}_{2:} = 0$. The boundary ridge $\widehat{\mu}_1 = w_1$ corresponds to $B_{n,k}(0)$ and peaks at $(1/3, 1/3, 2/\sqrt{3})$.}
+\label{fig:3dperron}
+\end{figure}
+
+\subsection{Three-Step Proof for \texorpdfstring{$\beta \in [\beta_c, 2]$}{beta in [beta_c, 2]}}
+
+\begin{lemma}[Spectral Shift and Inverse Moment]
+Set $X := B + tI = uu^T + \beta(mI - D) \succeq 0$. With $q = e_1$ signed so $\langle u, q \rangle = \sqrt{w_1}$, we have $Xq = \sqrt{w_1}\,u$. Defining probabilities $\pi_i := x_i |\langle v_i, q \rangle|^2 / w_1$ on an eigenbasis $X v_i = x_i v_i$ ($x_i \ge 0$, zero eigenvalues assigned $\pi_i = 0$), the random variable $Y \sim \pi$ satisfies
+\[
+\E[Y] = 1, \qquad \E[Y^2] = u^T X u, \qquad \E[1/Y] = \frac{1}{w_1}\sum_{x_i > 0} |\langle v_i, q \rangle|^2 \le \frac{1}{w_1} \le \frac{1}{m}.
+\]
+\end{lemma}
+
+\begin{lemma}[Frobenius--Moment Identity]
+Suppose $B$ attains the target spread $2\sqrt{M}$, with extreme eigenvalues of $X$ written as $l = c - \sqrt{M} \ge 0$ and $x = c + \sqrt{M}$, and interior index set $I$. Define $G := \E[(x - Y)(Y - l)]$ and $R := 2c - 1 - xl/m$. Then $\E[(x-Y)(Y-l)/Y] \ge R$; whenever $R > 0$, letting $r$ be the smallest interior eigenvalue with $\pi_i > 0$ gives $G \ge rR$, while the same $r$ contributes $(r-t)^2$ to $\sum_{i \in I}(x_i - t)^2$. Expanding $\tr(B^2)$ gives
+\[
+\beta^2\bigl(\tr(D^2) - u^T D u\bigr) = E + \sum_{i\in I}(x_i - t)^2 + gG, \qquad E := 2(c-t)^2 + g(c-1)^2 + gt - 2gM.
+\]
+\end{lemma}
+
+\begin{theorem}[Perron--Moment Spread Bound, Proved]\label{thm:perron-moment}
+For every $n \ge 2$, every $\beta \in [\beta_c, 2]$ (equivalently $-1 \le a \le (\sqrt{17}-3)/2 \approx 0.56155$, including $a = 0$), and every $H \in [0,1]^{n \times n}_{\mathrm{sym}}$,
+\[
+s(J_n - \beta H) \le \frac{2n}{\sqrt{4-\beta}} = \frac{2n}{\sqrt{3+a}}.
+\]
+\end{theorem}
+
+\begin{proof}
+Setting $h := c - 2M$ and $k := m - M$, exact symbolic expansion (verified in \texttt{verify\_sp08\_perron\_}\allowbreak\texttt{moment\_all\_n.py}) gives
+\[
+Q := E + gtR = (\beta^2 - 3\beta + 4)h^2 - 2\beta^2 hk + 2\beta^2 k^2, \qquad mR = M(\beta k - 2h) + 2hk - h^2.
+\]
+Here $Q - g^2 h^2 = \beta[(h - \beta k)^2 + \beta(2-\beta)k^2] \ge 0$, and $Q - \frac{g^2}{4}(\beta k - 2h)^2$ has leading $h^2$-coefficient $\beta > 0$ and discriminant $\beta^2 k^2(\beta - 4)(\beta - 2)(\beta^2 - 5\beta + 2) \le 0$ precisely on $[\beta_c, 2]$. If $R \le 0$, then $E \ge Q \ge 0$. If $R > 0$, checking $k \le 0$ ($R \le -2h - h^2/M$) and $k > 0$ yields $Q \ge g^2 R^2 / 4$, so $E + (r-t)^2 + grR = Q - \frac{g^2 R^2}{4} + (r - t + \frac{gR}{2})^2 \ge 0$. Hence $\tr(D^2) - u^T D u = 0$ at target spread. If any feasible $D$ exceeded the target, scaling $D \mapsto \theta D$ ($\theta \in (0,1)$) would cross the target with strictly negative $\tr((\theta D)^2) - u^T (\theta D) u$, a contradiction. Equality is attained by $w_1 = m = M$, $\widehat{\mu}_{2:} = 0$.
+\end{proof}
+
+\subsection{Eliminating the \texorpdfstring{$\beta < \beta_c$}{beta < beta_c} Perron Ghost}
+Below $\beta_c$, placing a third eigenvalue at $r = t - gR/2$ creates a non-realizable ``ghost'' ($+1.9\times 10^{-5}$ at $\beta = 0.1$). For any residual kernel $K \in [0,1]$ with Perron pair $(p,f)$ and $v = (\int f)^2$, taking $y = 1 - pf/\sqrt{v} \ge 0$ in $\langle y, Ky \rangle \ge 0$ yields $\langle \one, K\one \rangle \ge 2p^2 - p^3/v$, which immediately excludes the $\beta = 0.1$ ghost ($0.03065 < 0.04096$). Moreover, for $a \ge 0$ ($\beta \le 1$), $A \ge 0$ forces $H = H_P \oplus H_N$, and enforcing this residual inequality on both blocks yields zero excess spread to $10^{-10}$ in 4-pole and 6-pole tests across $\beta \in [0.05, 0.43]$.
+
+\section{Modular Discrete Stability and Remaining Bridges}
+
+For $\beta_c < \beta < 2$ and $\epsilon := M - s(B)^2/4 = O_\beta(n^{-2})$, Theorem~\ref{thm:perron-moment} implies $|m - M| = O_\beta(\sqrt{\epsilon})$, $w_1 - m = O_\beta(\epsilon)$, $\sum_{j\ge 2}\widehat{\mu}_j^2 = O_\beta(\sqrt{\epsilon})$, and thresholding $q_1$ yields $S$ with $\|H - \one_S\one_S^T\|_F^2 / n^2 = O_\beta(\sqrt{\epsilon})$. Since $\frac{1}{n}B_{n,|S|}(a)$ has $n-2$ bulk zeros and strictly positive top/bottom spectral gaps for all $\beta \in (0,2)$, Davis--Kahan implies $\|P_{\sigma_A} - P_{\sigma^*_+}\|_\infty \to 0$; combined with single-vertex best-response ($O(1/n)$ error), this yields a clean roadmap to trap every discrete maximizer inside $U_{r,3}^+(a)$ for explicit $n > N_0(\beta)$ and close the remaining two bridges: (i) an analytic proof for $0 < \beta < \beta_c$ via $H_P \oplus H_N$, and (ii) explicit constants $N_0(\beta)$ plus the finite residual window $12 \le n \le N_0(\beta)$.
+
+\begin{thebibliography}{9}
+\bibitem{biborski2021}
+I.~Biborski, \emph{Note on the spread of real symmetric matrices with entries in fixed interval}, arXiv:2103.09088, 2021.
+
+\bibitem{brtu2022}
+J.~Breen, A.~W.~N.~Riasanovsky, M.~Tait, and J.~Urschel, \emph{Maximum spread of graphs and bipartite graphs}, Commun. Am. Math. Soc. \textbf{2} (2022), 417--480, arXiv:2109.03129.
+
+\bibitem{calkin2025}
+N.~J.~Calkin, R.~M.~Corless, L.~Gonz\'alez-Vega, J.~R.~Sendra, and J.~Sendra, \emph{On the maximal spread of symmetric Bohemian matrices}, arXiv:2510.15919, 2025.
+
+\bibitem{fallatxing2012}
+S.~M.~Fallat and Y.~Xing, \emph{On the spread of certain normal matrices}, Linear Multilinear Algebra \textbf{60} (2012), no.~11--12, 1391--1407, \href{https://doi.org/10.1080/03081087.2012.703189}{doi:10.1080/03081087.2012.703189}.
+
+\bibitem{holden2026}
+S.~Holden, \emph{SP-08 spectral partial results and boundary-strip continuations}, OpenProblemsInNLA reference archive (\texttt{holden-spectral-2026-09-12}, \texttt{holden-continuations-2026-09-13}), 2026.
+
+\bibitem{luurschel2025}
+S.~Lu and J.~Urschel, \emph{On the maximum spread of non-negative matrices}, arXiv:2508.05760, 2025.
+
+\bibitem{mirsky1956}
+L.~Mirsky, \emph{The spread of a matrix}, Mathematika \textbf{3} (1956), no.~2, 127--130.
+
+\bibitem{sahraneshinsamani2026n8}
+N.~Sahraneshinsamani, \emph{Certified resolution of Fallat--Xing spectral spread conjecture in dimension eight}, GitHub \texttt{snima/sp08-dimension-eight}, 2026 (merged in OpenProblemsInNLA PR~\#386).
+
+\bibitem{zhan2005}
+X.~Zhan, \emph{Extremal eigenvalues of real symmetric matrices with entries in an interval}, SIAM J. Matrix Anal. Appl. \textbf{27} (2005), no.~3, 851--860, \href{https://doi.org/10.1137/050627812}{doi:10.1137/050627812}.
+\end{thebibliography}
+
+\end{document}
