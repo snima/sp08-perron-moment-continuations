@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent / "certificates"
 SCRIPTS = [
     "verify_sp08_perron_moment_all_n.py",
+    "verify_sp08_explicit_n0_bridge.py",
     "verify_sp08_three_contact_collapse_all_a.py",
     "verify_sp08_face210_all_a.py",
     "verify_sp08_face210_discrete_all_a.py",
